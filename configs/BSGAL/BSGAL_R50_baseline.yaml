@@ -1,0 +1,43 @@
+_BASE_: "./BSGAL_R50.yaml"
+# Progress-1 from-scratch baseline:
+# - INST_POOL / ACTIVE_* off  -> no synthetic pool, no active learning
+# - WEIGHTS = ImageNet backbone (.pkl, d2 format)  -> trains detector from scratch
+# - IMS_PER_BATCH=1, LR linearly scaled (1/16)  -> fits 8 GB ROCm (RX 7600S)
+# - MODEL_EMA=0  -> simpler eval path, saves VRAM
+# - CLIP_GRADIENTS off  -> detectron2 incompat with torch>=2.0 (grad=None)
+SOLVER:
+  IMS_PER_BATCH: 1
+  BASE_LR: 0.0000063       # 0.0001 * (1/16) linear scaling
+  MAX_ITER: 1000
+  CHECKPOINT_PERIOD: 1000
+  WARMUP_ITERS: 200
+  MODEL_EMA: 0.0
+  CLIP_GRADIENTS:
+    ENABLED: false
+MODEL:
+  WEIGHTS: "models/resnet50_miil_21k.pkl"
+  ACTIVE_GRAD_COMPARE: false
+  ACTIVE_GRAD_SAVE: false
+  ACTIVE_FORWARD_ONCE: false
+INPUT:
+  INST_POOL: false
+  ACTIVE_SELECT: false
+TEST:
+  EVAL_PERIOD: 0
+DATALOADER:
+  NUM_WORKERS: 2
+  PREFETCH_FACTOR: 2
+OUTPUT_DIR: "./output/bsgal_r50_baseline_mvp"
+
+#  ┌─────────────┬─────────────────────────────────────────────────────────────────────────────────┐
+#  │             │                                     value                                       │
+#  │    field    │                                                                                 │
+#  ├─────────────┼─────────────────────────────────────────────────────────────────────────────────┤
+#  │ Epochs      │ 4 epoch (MAX_ITER = 400, subset 100 gambar, batch 1 → 100 iter/epoch)           │
+#  ├─────────────┼─────────────────────────────────────────────────────────────────────────────────┤
+#  │ Batch Size  │ 1 (SOLVER.IMS_PER_BATCH)                                                        │
+#  │             │                                                                                 │
+#  ├─────────────┼─────────────────────────────────────────────────────────────────────────────────┤
+#  │ Learning    │ 6.3 × 10⁻⁶ (SOLVER.BASE_LR = 0.0000063)                                         │
+#  │ Rate        │                                                                                 │
+#  └─────────────┴─────────────────────────────────────────────────────────────────────────────────┘
