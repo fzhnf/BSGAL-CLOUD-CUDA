@@ -20,3 +20,11 @@ CLAUDE.md
 laporan_progress1.md
 template_laporan_progress1.md
 DEMO.md
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+segment_methods/*/checkpoints/
+segment_methods/*/pretrain/
+segment_methods/*/weights/
