@@ -79,8 +79,9 @@ if __name__=="__main__":
     count=0
     datadict=defaultdict(list)
     for c in zip(*results):
-        npc=np.stack([np.array(j['clip_scores']) for j in c],0)
-        areas=np.stack([np.array(j['areas']) for j in c],0)
+        max_len=max(len(j['clip_scores']) for j in c)
+        npc=np.stack([np.pad(np.array(j['clip_scores']),(0,max_len-len(j['clip_scores'])),constant_values=-1.0) for j in c],0)
+        areas=np.stack([np.pad(np.array(j['areas']),(0,max_len-len(j['areas'])),constant_values=0.0) for j in c],0)
         name=c[0]['name']
         cid=c[0]['id']-1
         npx=np.argmax(npc,0)
