@@ -94,7 +94,7 @@ if __name__=="__main__":
     
     output_path=os.path.dirname(args.output_file)
     mp.set_start_method('spawn',force=True)
-    num_threads=128
+    num_threads=8
     pool = mp.Pool(processes=num_threads)
     parts=[{i:datadict[i],'output':output_path} for i in datadict]
     results = pool.map(work,parts,1)
